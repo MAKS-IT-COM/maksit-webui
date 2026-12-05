@@ -15,6 +15,7 @@ describe('useOnScreen', () => {
     class MockIntersectionObserver implements IntersectionObserver {
       readonly root = null
       readonly rootMargin = '0px'
+      readonly scrollMargin = '0px'
       readonly thresholds = [0]
 
       constructor(cb: IntersectionObserverCallback) {
@@ -38,8 +39,7 @@ describe('useOnScreen', () => {
     const element = document.createElement('div')
     document.body.append(element)
     const ref = createRef<HTMLDivElement>()
-    // @ts-expect-error assign for test
-    ref.current = element
+    Object.defineProperty(ref, 'current', { configurable: true, writable: true, value: element })
 
     const { result } = renderHook(() => useOnScreen(ref, { once: true }))
     expect(result.current).toBe(false)

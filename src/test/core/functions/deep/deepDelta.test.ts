@@ -4,7 +4,7 @@ import {
   ENTITY_SCOPES_ARRAY_POLICY,
   HOSTNAMES_ARRAY_POLICY,
   VERSIONS_ARRAY_POLICY,
-} from '@webui/core/functions/deep/patchCollectionPolicies'
+} from '@webui/core/functions/deep/deepDelta'
 
 type EntityScopeRow = {
   id?: string
@@ -116,6 +116,86 @@ describe('deepDelta', () => {
 
       expect(delta.tags).toBeUndefined()
       expect(delta.operations?.tags).toBeUndefined()
+    })
+  })
+
+  describe('array nullish (same as scalars)', () => {
+    /**
+     * backup: { tags: ['a', 'b'] }
+     * form:   { tags: null }
+     * delta:  { operations: { tags: RemoveField } }
+     */
+    it('marks primitive array -> null as RemoveField', () => {
+      const delta = deepDelta<{ tags: string[] | null }>(
+        { tags: null },
+        { tags: ['a', 'b'] },
+      )
+
+      expect(delta.tags).toBeUndefined()
+      expect(delta.operations?.tags).toBe(PatchOperation.RemoveField)
+    })
+
+    /**
+     * backup: { tags: ['a'] }
+     * form:   {}  (missing key => undefined)
+     * delta:  { operations: { tags: RemoveField } }
+     */
+    it('marks missing primitive array key as RemoveField', () => {
+      const delta = deepDelta(
+        {} as { tags?: string[] },
+        { tags: ['a'] },
+      )
+
+      expect(delta.tags).toBeUndefined()
+      expect(delta.operations?.tags).toBe(PatchOperation.RemoveField)
+    })
+
+    /**
+     * backup: { tags: null }
+     * form:   { tags: ['a', 'b'] }
+     * delta:  { tags: ['a', 'b'], operations: { tags: SetField } }
+     */
+    it('marks null -> primitive array as SetField', () => {
+      const delta = deepDelta<{ tags: string[] | null }>(
+        { tags: ['a', 'b'] },
+        { tags: null },
+      )
+
+      expect(delta.tags).toEqual(['a', 'b'])
+      expect(delta.operations?.tags).toBe(PatchOperation.SetField)
+    })
+
+    /**
+     * backup: { items: [{ id: '1', name: 'a' }] }
+     * form:   { items: null }
+     * delta:  { operations: { items: RemoveField } }
+     * Note: not itemized RemoveFromCollection — field removal like scalars.
+     */
+    it('marks identifiable object array -> null as RemoveField', () => {
+      const delta = deepDelta<{ items: { id: string; name: string }[] | null }>(
+        { items: null },
+        { items: [{ id: '1', name: 'a' }] },
+      )
+
+      expect(delta.items).toBeUndefined()
+      expect(delta.operations?.items).toBe(PatchOperation.RemoveField)
+    })
+
+    /**
+     * Nested: backup.profile.tags is an array; form clears it to null.
+     */
+    it('marks nested array -> null as RemoveField', () => {
+      const delta = deepDelta(
+        { profile: { tags: null as string[] | null } },
+        { profile: { tags: ['x'] } },
+      )
+
+      expect(delta.profile).toEqual(
+        expect.objectContaining({
+          operations: expect.objectContaining({ tags: PatchOperation.RemoveField }),
+        }),
+      )
+      expect((delta.profile as { tags?: unknown }).tags).toBeUndefined()
     })
   })
 

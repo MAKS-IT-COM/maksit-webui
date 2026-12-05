@@ -10,49 +10,22 @@ Published package:
 
 > **Note:** `@maks-it.com/webui-contracts`, `@maks-it.com/webui-core`, and `@maks-it.com/webui-components` were merged into `@maks-it.com/webui` starting at **0.4.0**. Migrate host apps to the single package.
 
-## One-time npm setup
+## Trusted Publishing (required)
 
-1. Sign in at https://www.npmjs.com/ with the **maks-it.com** org account.
-2. Confirm the **`@maks-it.com` scope** exists under [Packages](https://www.npmjs.com/settings/maks-it.com/packages).
-3. Create an **Automation** token (recommended) or Granular Access token with **Publish** on `@maks-it.com/*`:
-   - https://www.npmjs.com/settings/maks-it.com/tokens
-4. Store the token for release tooling:
-   - **CI / release engine:** set **`RepoUtilsSecretsShared`** and **`RepoUtilsSecrets`** to JSON objects. The **`Npm`** slot is the automation token; **`GitClone`** is the GitHub token. The repo pack overrides the shared pack.
-   - **Local one-off publish:** `npm login` or a user-level `~/.npmrc` entry:
-     ```
-     //registry.npmjs.org/:_authToken=YOUR_TOKEN
-     ```
+npmjs publish is **only** from GitHub Actions via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC). There is no local `NpmPublish` / automation token in RepoUtils.
 
-Scoped packages must use **`--access public`** (already configured in package `publishConfig`).
+Homelab operator checklist: `homelab/works/repostories-maintenance/npm-trusted-publishing.md`.
 
-## Manual publish
+**Shape:**
 
-From the repo root:
+1. Bump version / CHANGELOG locally (or via dependency-update).
+2. Tag `HEAD` with exact semver and push the tag to **github.com** (`v0.4.8`).
+3. Workflow `.github/workflows/publish-npm.yml` runs on `v*` -> `npm ci` / build / `npm publish`.
+4. Confirm Actions -> **Publish to npm**, then `npm view @maks-it.com/webui version`.
 
-```powershell
-cd src
-npm ci
-npm run build
-npm publish -w @maks-it.com/webui --access public
-```
+RepoUtils release settings keep pack + GitHub Release assets (`NpmPack`, `GitHub`) without `NpmPublish`.
 
-Verify:
-
-```powershell
-npm view @maks-it.com/webui version
-```
-
-## Release pipeline (recommended)
-
-Use **`utils\Invoke-ReleasePackage-Single.bat`** (or `pwsh utils\engines\release\Invoke-ReleasePackage.ps1`):
-
-1. Bump version in `src/package.json` (or tag drives `NpmReleaseVersion`).
-2. Tag `HEAD` with exact semver, e.g. `git tag v0.4.0 && git push origin v0.4.0`.
-3. Set `$env:RepoUtilsSecretsShared` and `$env:RepoUtilsSecrets` (JSON packs with `Npm` and `GitClone`) and run the release engine. `NpmPublish` runs `npm stage publish` (npm CLI 11.15+). Approve the staged version with 2FA: `npm stage list @maks-it.com/webui`, then `npm stage approve <stage-id>`.
-
-`utils\engines\release\scriptSettings.json` runs `NpmReleaseVersion`, `NpmBuild`, `ReleasePublishGuard`, optional `GitHub`, then `NpmPublish`.
-
-## After publish — Certs UI / Vault
+## After publish - Certs UI / Vault / other WebUIs
 
 In each WebUI app (`MaksIT.WebUI/package.json`):
 

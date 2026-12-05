@@ -11,14 +11,34 @@ export interface SecretComponentProps {
   colspan?: GridColSpan
   errorText?: string
   value?: string
-  onChange?: (e: ChangeEvent<HTMLInputElement>) => void
+  onChange?: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
   placeholder?: string
   readOnly?: boolean
   enableCopy?: boolean
   enableGenerate?: boolean
   /** Fetches a new secret value when the generate button is used. */
   dataSource?: SecretDataSource
+  /** Use a reveal-to-edit textarea for multiline values (e.g. JSON). */
+  multiline?: boolean
+  /** Textarea rows when multiline and revealed/empty. Default 8. */
+  rows?: number
+  /**
+   * When true, empty `value` means a stored secret is not loaded yet (pending remote reveal).
+   * Default false keeps legacy create/edit-local behavior. Pair with `revealDataSource`.
+   */
+  remoteReveal?: boolean
+  /** Loads plaintext when `remoteReveal` and `value` is empty (Eye). Ignored when `remoteReveal` is false. */
+  revealDataSource?: SecretDataSource
 }
+
+const countLines = (text: string): number => {
+  if (!text)
+    return 0
+
+  return text.split(/\r\n|\r|\n/).length
+}
+
+const actionButtonClass = 'p-1 text-gray-600 hover:text-gray-800 bg-white'
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -31,16 +51,27 @@ const SecretComponent: FC<SecretComponentProps> = ({
   enableCopy = false,
   enableGenerate = false,
   dataSource,
+  multiline = false,
+  rows = 8,
+  remoteReveal = false,
+  revealDataSource,
 }) => {
   const prevValue = useRef<string>(value)
   const [showPassword, setShowPassword] = useState(false)
+  const [revealLoading, setRevealLoading] = useState(false)
 
-  const handleOnChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleOnChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (prevValue.current === e.target.value)
       return
 
     prevValue.current = e.target.value
     onChange?.(e)
+  }
+
+  const emitValue = (next: string) => {
+    handleOnChange({
+      target: { value: next },
+    } as ChangeEvent<HTMLInputElement | HTMLTextAreaElement>)
   }
 
   const handleGenerateSecret = () => {
@@ -51,9 +82,10 @@ const SecretComponent: FC<SecretComponentProps> = ({
       if (!secret)
         return
 
-      handleOnChange({
-        target: { value: secret },
-      } as ChangeEvent<HTMLInputElement>)
+      emitValue(secret)
+
+      if (multiline)
+        setShowPassword(true)
     })
   }
 
@@ -63,42 +95,209 @@ const SecretComponent: FC<SecretComponentProps> = ({
   }
 
   const hasContent = String(value).length > 0
-  const actionButtonClass = 'p-1 text-gray-600 hover:text-gray-800 bg-white'
+
+  // --- Legacy tree (default): unchanged semantics ---
+  if (!remoteReveal) {
+    const showLockedSummary = multiline && hasContent && !showPassword
+    const charCount = String(value).length
+    const lineCount = countLines(String(value))
+
+    const legacyActions = (
+      <div className={multiline
+        ? 'absolute top-2 right-2 flex items-start gap-1 pointer-events-auto'
+        : 'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}
+      >
+        {hasContent && (
+          <button
+            type={'button'}
+            onClick={() => setShowPassword((prev) => !prev)}
+            className={actionButtonClass}
+            tabIndex={-1}
+            aria-label={showPassword ? 'Hide secret' : 'Show secret'}
+          >
+            {showPassword ? <EyeOff /> : <Eye />}
+          </button>
+        )}
+        {enableGenerate && !readOnly && dataSource && (
+          <button type={'button'} onClick={handleGenerateSecret} className={actionButtonClass} tabIndex={-1} aria-label={'Generate secret'}>
+            <Dices />
+          </button>
+        )}
+        {enableCopy && hasContent && (
+          <button type={'button'} onClick={handleCopy} className={actionButtonClass} tabIndex={-1} aria-label={'Copy secret'}>
+            <Copy />
+          </button>
+        )}
+      </div>
+    )
+
+    if (multiline) {
+      return (
+        <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
+          <div className={'relative'}>
+            {showLockedSummary ? (
+              <div
+                className={getInputClasses({
+                  errorText,
+                  readOnly,
+                  extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+                })}
+                aria-live={'polite'}
+              >
+                Hidden - {charCount} chars - {lineCount} lines
+              </div>
+            ) : (
+              <textarea
+                value={value}
+                onChange={handleOnChange}
+                placeholder={placeholder}
+                rows={rows}
+                className={getInputClasses({
+                  errorText,
+                  readOnly,
+                  extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem]',
+                })}
+                readOnly={readOnly}
+              />
+            )}
+            {legacyActions}
+          </div>
+        </FieldContainer>
+      )
+    }
+
+    return (
+      <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
+        <div className={'relative'}>
+          <input
+            type={showPassword ? 'text' : 'password'}
+            value={value}
+            onChange={handleOnChange}
+            placeholder={placeholder}
+            className={getInputClasses({ errorText, readOnly, extra: 'pr-20' })}
+            readOnly={readOnly}
+          />
+          {legacyActions}
+        </div>
+      </FieldContainer>
+    )
+  }
+
+  // --- Remote tree: pending (empty) vs loaded (non-empty) ---
+  const pendingReveal = !hasContent
+
+  const handleRemoteEyeClick = () => {
+    if (pendingReveal) {
+      if (!revealDataSource || revealLoading)
+        return
+
+      setRevealLoading(true)
+      void revealDataSource()
+        .then((secret) => {
+          if (!secret)
+            return
+
+          emitValue(secret)
+          setShowPassword(true)
+        })
+        .finally(() => setRevealLoading(false))
+
+      return
+    }
+
+    setShowPassword((prev) => !prev)
+  }
+
+  const charCount = String(value).length
+  const lineCount = countLines(String(value))
+  const showLockedSummary = multiline && hasContent && !showPassword
+  const showPendingPlaceholder = pendingReveal
+
+  const remoteActions = (
+    <div className={multiline
+      ? 'absolute top-2 right-2 flex items-start gap-1 pointer-events-auto'
+      : 'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}
+    >
+      <button
+        type={'button'}
+        onClick={handleRemoteEyeClick}
+        className={actionButtonClass}
+        tabIndex={-1}
+        disabled={revealLoading || (pendingReveal && !revealDataSource)}
+        aria-label={showPassword && !pendingReveal ? 'Hide secret' : 'Show secret'}
+      >
+        {showPassword && !pendingReveal ? <EyeOff /> : <Eye />}
+      </button>
+      {enableCopy && hasContent && (
+        <button type={'button'} onClick={handleCopy} className={actionButtonClass} tabIndex={-1} aria-label={'Copy secret'}>
+          <Copy />
+        </button>
+      )}
+    </div>
+  )
+
+  if (multiline) {
+    return (
+      <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
+        <div className={'relative'}>
+          {showPendingPlaceholder || showLockedSummary ? (
+            <div
+              className={getInputClasses({
+                errorText,
+                readOnly,
+                extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+              })}
+              aria-live={'polite'}
+            >
+              {showPendingPlaceholder
+                ? (revealLoading ? 'Loading...' : 'Hidden - reveal to view')
+                : `Hidden - ${charCount} chars - ${lineCount} lines`}
+            </div>
+          ) : (
+            <textarea
+              value={value}
+              onChange={handleOnChange}
+              placeholder={placeholder}
+              rows={rows}
+              className={getInputClasses({
+                errorText,
+                readOnly,
+                extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem]',
+              })}
+              readOnly={readOnly}
+            />
+          )}
+          {remoteActions}
+        </div>
+      </FieldContainer>
+    )
+  }
 
   return (
     <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
       <div className={'relative'}>
-        <input
-          type={showPassword ? 'text' : 'password'}
-          value={value}
-          onChange={handleOnChange}
-          placeholder={placeholder}
-          className={getInputClasses({ errorText, readOnly, extra: 'pr-20' })}
-          readOnly={readOnly}
-        />
-        <div className={'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}>
-          {hasContent && (
-            <button
-              type={'button'}
-              onClick={() => setShowPassword((prev) => !prev)}
-              className={actionButtonClass}
-              tabIndex={-1}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff /> : <Eye />}
-            </button>
-          )}
-          {enableGenerate && !readOnly && dataSource && (
-            <button type={'button'} onClick={handleGenerateSecret} className={actionButtonClass} tabIndex={-1} aria-label={'Generate secret'}>
-              <Dices />
-            </button>
-          )}
-          {enableCopy && hasContent && (
-            <button type={'button'} onClick={handleCopy} className={actionButtonClass} tabIndex={-1} aria-label={'Copy secret'}>
-              <Copy />
-            </button>
-          )}
-        </div>
+        {showPendingPlaceholder ? (
+          <div
+            className={getInputClasses({
+              errorText,
+              readOnly,
+              extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+            })}
+            aria-live={'polite'}
+          >
+            {revealLoading ? 'Loading...' : 'Hidden - reveal to view'}
+          </div>
+        ) : (
+          <input
+            type={showPassword ? 'text' : 'password'}
+            value={value}
+            onChange={handleOnChange}
+            placeholder={placeholder}
+            className={getInputClasses({ errorText, readOnly, extra: 'pr-20' })}
+            readOnly={readOnly}
+          />
+        )}
+        {remoteActions}
       </div>
     </FieldContainer>
   )

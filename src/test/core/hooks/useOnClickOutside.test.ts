@@ -10,8 +10,7 @@ describe('useOnClickOutside', () => {
     document.body.append(inside, outside)
 
     const ref = createRef<HTMLDivElement>()
-    // @ts-expect-error assign for test
-    ref.current = inside
+    Object.defineProperty(ref, 'current', { configurable: true, writable: true, value: inside })
 
     renderHook(() => useOnClickOutside(ref, handler))
 

@@ -1,4 +1,4 @@
-import type { ArrayPolicy } from './deepDelta'
+import type { ArrayPolicy } from './types'
 
 /**
  * Resolves a stable string identity for collection items during delta computation.

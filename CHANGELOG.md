@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.4.7] - 2026-12-05
+
+### Added
+
+- `SecretComponent` `multiline` / `rows`: reveal-to-edit monospace textarea for JSON or other multiline secrets; when hidden with content, shows a locked summary (`Hidden - N chars - M lines`) instead of a single-line password field. Single-line password mode remains the default.
+- `SecretComponent` `remoteReveal` (default `false`) + `revealDataSource`: opt-in tree for stored secrets not yet loaded; empty `value` shows `Hidden - reveal to view` and Eye fetches plaintext once. Legacy create/local behavior is unchanged when `remoteReveal` is false.
+- GitHub Actions Trusted Publishing for npm: `.github/workflows/publish-npm.yml` publishes `@maks-it.com/webui` on `v*` tags via OIDC (no long-lived npm token).
+
+### Changed
+
+- `deepDelta`: split into `src/core/functions/deep/deepDelta/` modules (`walk`, `array`, `ops`, `equal`, `types`, `patchCollectionPolicies`) with the same public exports from `@maks-it.com/webui`.
+- RepoUtils release no longer runs local `NpmPublish`; npmjs publish is only from the GitHub Actions workflow. Docs: `assets/docs/NPM_PUBLISH.md`.
+
 ## [0.4.6] - 2026-09-24
 
 ### Fixed
@@ -23,7 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Breaking:** `Breadcrumb` now renders links with react-router `Link` directly. Dropped injectable `linkComponent`, `href`, and `linkProps` — use `to` on trail items only. Default link/current/separator colors use slate tones.
+- **Breaking:** `Breadcrumb` now renders links with react-router `Link` directly. Dropped injectable `linkComponent`, `href`, and `linkProps` - use `to` on trail items only. Default link/current/separator colors use slate tones.
 
 ### Removed
 
@@ -39,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `Breadcrumb` — presentational page trail (`nav` + `ol`); injectable `linkComponent` (e.g. react-router `Link`); last item is current page (`aria-current`). Export: `Breadcrumb`, `BreadcrumbProps`, `BreadcrumbItem`. Storybook coverage included.
+- `Breadcrumb` - presentational page trail (`nav` + `ol`); injectable `linkComponent` (e.g. react-router `Link`); last item is current page (`aria-current`). Export: `Breadcrumb`, `BreadcrumbProps`, `BreadcrumbItem`. Storybook coverage included.
 
 ### Changed
 
@@ -49,7 +64,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `clearToasts` — dismisses all active toasts (exported from `@maks-it.com/webui`; useful after recovery from transient auth/network errors).
+- `clearToasts` - dismisses all active toasts (exported from `@maks-it.com/webui`; useful after recovery from transient auth/network errors).
 
 ### Changed
 
@@ -61,27 +76,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `FileBrowser` — full-featured **generic** storage browser (roots sidebar, breadcrumbs, sort/filter, multi-select delete, optional create folder / upload / download hooks, text/JSON preview). No product-specific OCI/catalog logic. Export: `FileBrowser`, `FileBrowserItem`, `FileBrowserProps`, `FileBrowserRoot`.
-- `Modal` / `ConfirmDialog` — centered dialog shell (Escape + backdrop close, title/body/footer) and confirm variant with primary/cancel actions.
-- `Loader` / `Spinner` — full-screen overlay loader with optional controlled `visible`, plus event helpers `showLoader` / `hideLoader` / `enableLoader` / `disableLoader` (ref-counted, matching host HTTP auth wiring). Inline `Spinner` for local loading UI.
-- `Masonry` — responsive column masonry layout (`breakpoints`).
-- `LightBox` — masonry gallery + fullscreen viewer (Escape / arrow keys, captions, thumbnails).
-- `CookieConsent` — consent bar with injectable `linkComponent` (no hard-coded react-router), plus `getCookie` / `setCookie` helpers.
-- `WhatsAppButton` / `FacebookMessengerButton` — click-to-chat links (`wa.me` / `m.me`); optional floating corner placement. Intentionally not the deprecated Facebook Customer Chat SDK.
-- `Ratings` — star rating widget (fractional fill, optional interactive `onChange`, sizes).
+- `FileBrowser` - full-featured **generic** storage browser (roots sidebar, breadcrumbs, sort/filter, multi-select delete, optional create folder / upload / download hooks, text/JSON preview). No product-specific OCI/catalog logic. Export: `FileBrowser`, `FileBrowserItem`, `FileBrowserProps`, `FileBrowserRoot`.
+- `Modal` / `ConfirmDialog` - centered dialog shell (Escape + backdrop close, title/body/footer) and confirm variant with primary/cancel actions.
+- `Loader` / `Spinner` - full-screen overlay loader with optional controlled `visible`, plus event helpers `showLoader` / `hideLoader` / `enableLoader` / `disableLoader` (ref-counted, matching host HTTP auth wiring). Inline `Spinner` for local loading UI.
+- `Masonry` - responsive column masonry layout (`breakpoints`).
+- `LightBox` - masonry gallery + fullscreen viewer (Escape / arrow keys, captions, thumbnails).
+- `CookieConsent` - consent bar with injectable `linkComponent` (no hard-coded react-router), plus `getCookie` / `setCookie` helpers.
+- `WhatsAppButton` / `FacebookMessengerButton` - click-to-chat links (`wa.me` / `m.me`); optional floating corner placement. Intentionally not the deprecated Facebook Customer Chat SDK.
+- `Ratings` - star rating widget (fractional fill, optional interactive `onChange`, sizes).
 - Core hooks: `usePrevious`, `useInterval`, `useOnScreen`, `useLocalStorage`, `useSessionStorage`, `useLongPress`, `useDebounce`, `useOnClickOutside`, `useMedia`, `useHover` (typed, SSR-safe where relevant; storage hooks sync via `storage` events).
 - Jest coverage for new hooks and component helpers (`FileBrowser` format/prefs, cookie helpers, loader events, social href builders); Storybook interaction plays for new components and a `core/hooks` demo.
 
 ### Changed
 
-- `FileUploadComponent` — drag-and-drop (`droppable`, default true), `accept` filter, drop-active highlight; drop replaces the current selection.
+- `FileUploadComponent` - drag-and-drop (`droppable`, default true), `accept` filter, drop-active highlight; drop replaces the current selection.
 - Dev dependencies refreshed within current majors (Storybook 10.5, React 19.2.8, Vitest 4.1.10, axios 1.18, lucide-react 1.26, etc.). Held majors: SignalR 8, TypeScript 6, Vite 6.
 - Coverage badges: `CoverageBadges` uses `badgeFormat: shields` (updates `README.md` img.shields.io URLs) instead of writing SVG files under `assets/badges/`.
 
 ### Removed
 
-- `ResponseModelBaseSchema` — empty Zod marker; keep the `ResponseModelBase` TypeScript type only (matches Core).
-- `assets/badges/` — local SVG coverage badges (replaced by shields.io).
+- `ResponseModelBaseSchema` - empty Zod marker; keep the `ResponseModelBase` TypeScript type only (matches Core).
+- `assets/badges/` - local SVG coverage badges (replaced by shields.io).
 
 ### Fixed
 
@@ -93,7 +108,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **Breaking:** merged `@maks-it.com/webui-contracts`, `@maks-it.com/webui-core`, and `@maks-it.com/webui-components` into a single published package **`@maks-it.com/webui`**. Host apps install one package and import everything from `@maks-it.com/webui` (see `assets/docs/NPM_CONSUMPTION.md` migration notes).
-- **Breaking:** `src/` is now the npm package root — `src/package.json` publishes as `@maks-it.com/webui`; npm workspaces and `src/packages/*` nesting removed.
+- **Breaking:** `src/` is now the npm package root - `src/package.json` publishes as `@maks-it.com/webui`; npm workspaces and `src/packages/*` nesting removed.
 - Source layout: `contracts/`, `core/`, and `components/` live directly under `src/` (internal organization only; no subpath exports).
 - Release pipeline (`utils/engines/release/scriptSettings.json`) publishes one package; `NpmReleaseVersion.syncWorkspaceVersions` disabled.
 - Jest, Vitest, and Storybook configs updated for the flat `src/` layout (`@webui/*` aliases point at `src/{contracts,core,components}`).
@@ -121,12 +136,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `@maks-it.com/webui-core`: `startIdpRedirect`, `shouldSkipIdpLoginCallback`, `useIdpLoginCallback`, mailbox OAuth redirect helpers (`collectMailboxOAuthProtocols`, `startMailboxOAuthRedirect`, `useMailboxOAuthReturn`), and `removeParamFromUrl` / `removeParamsFromUrl`.
   - `@maks-it.com/webui-components`: `ExternalLoginButtons`, `IdpLoginCallbackHandler`, `MailboxOAuthReturnHandler`.
 - `@maks-it.com/webui-core`: `HOSTNAMES_ARRAY_POLICY` for Certs UI account hostname PATCH collections (`identityKey` / `idFieldKey`: `hostname`).
-- `deepDelta` regression tests for Certs/Vault consumer forms — `HOSTNAMES_ARRAY_POLICY`, `ENTITY_SCOPES_ARRAY_POLICY`, `VERSIONS_ARRAY_POLICY`, advanced `ArrayPolicy` options (`rootKey`, `childArrayKeys`, `deleteItemWhenRoleRemoved`).
+- `deepDelta` regression tests for Certs/Vault consumer forms - `HOSTNAMES_ARRAY_POLICY`, `ENTITY_SCOPES_ARRAY_POLICY`, `VERSIONS_ARRAY_POLICY`, advanced `ArrayPolicy` options (`rootKey`, `childArrayKeys`, `deleteItemWhenRoleRemoved`).
 
 ### Changed
 
 - All `@maks-it.com/webui-*` packages versioned at **0.3.4** with aligned workspace dependency ranges.
-- RepoUtils entry points and docs: `utils/src/` → `utils/` (`Invoke-TestEngine.bat`, `Invoke-ReleasePackage-Single.bat`, `Update-RepoUtils.bat`; README and `assets/docs/NPM_PUBLISH.md` updated).
+- RepoUtils entry points and docs: `utils/src/` -> `utils/` (`Invoke-TestEngine.bat`, `Invoke-ReleasePackage-Single.bat`, `Update-RepoUtils.bat`; README and `assets/docs/NPM_PUBLISH.md` updated).
 - Release secret env vars documented as logical names **`Npm`** and **`GitHub`** (see `utils/engines/release/scriptSettings.json`).
 - Package READMEs document OAuth exports and PATCH collection policies.
 
@@ -142,7 +157,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `@maks-it.com/webui-core`: `useWebUiHub` React hook for JWT-authenticated SignalR hubs — connection state (`idle` / `connecting` / `connected` / `reconnecting` / `disconnected`), optional automatic reconnect, and typed hub event handlers.
+- `@maks-it.com/webui-core`: `useWebUiHub` React hook for JWT-authenticated SignalR hubs - connection state (`idle` / `connecting` / `connected` / `reconnecting` / `disconnected`), optional automatic reconnect, and typed hub event handlers.
 - `resolveHubUrl` helper (absolute URLs unchanged; relative paths resolve against `window.location.origin`).
 - `@microsoft/signalr` peer dependency on `@maks-it.com/webui-core`.
 
@@ -189,11 +204,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Storybook stories under `src/stories/components/` mirror `packages/components/src/components/` folder names (`editors`, `Toast`, …); sidebar titles use `components/<folder>/…`; `@webui/*` Vite aliases import package source without a build.
+- Storybook stories under `src/stories/components/` mirror `packages/components/src/components/` folder names (`editors`, `Toast`, ...); sidebar titles use `components/<folder>/...`; `@webui/*` Vite aliases import package source without a build.
 
 ### Removed
 
-- Unused `VaultStyleListSection`, `VaultStyleDataTable`, and `VaultStyleListFooter` (`components/list/`) — not consumed by vault or certs-ui; list screens use `DataTable` instead.
+- Unused `VaultStyleListSection`, `VaultStyleDataTable`, and `VaultStyleListFooter` (`components/list/`) - not consumed by vault or certs-ui; list screens use `DataTable` instead.
 
 ### Fixed
 

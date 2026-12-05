@@ -1,5 +1,8 @@
 # MaksIT.WebUI
 
+[![npm](https://img.shields.io/npm/v/%40maks-it.com%2Fwebui)](https://www.npmjs.com/package/@maks-it.com/webui)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE.md)
+
 ![Line Coverage](https://img.shields.io/badge/Line%20Coverage-83.8%25-brightgreen)
 ![Branch Coverage](https://img.shields.io/badge/Branch%20Coverage-72.5%25-green)
 ![Method Coverage](https://img.shields.io/badge/Method%20Coverage-72.8%25-green)
@@ -12,7 +15,7 @@ Shared React UI library for **maksit-certs-ui** and **maksit-vault** WebUI apps.
 |-------------|-------------|
 | `@maks-it.com/webui` | Contracts, utilities (`deepDelta`, hooks, HTTP, SignalR), and React components |
 
-Source lives under `src/` (`@maks-it.com/webui` — `contracts/`, `core/`, `components/`). Release automation lives under `utils/`.
+Source lives under `src/` (`@maks-it.com/webui` - `contracts/`, `core/`, `components/`). Release automation lives under `utils/`.
 
 ## Local development
 
@@ -31,7 +34,7 @@ Tests and coverage badges (shields.io URLs in this README): **`utils\Invoke-Test
 ## Release to npmjs
 
 1. Set **`RepoUtilsSecretsShared`** and **`RepoUtilsSecrets`** to JSON objects. Slots used here: **`Npm`** (npm automation token) and **`GitClone`** (GitHub token). The repo pack overrides the shared pack.
-2. Bump **`src/package.json`** `version` (and tag `v{version}` on `main` when using the publish guard — `v1.2.3` or SemVer prerelease such as `v0.1.0-alpha.1`). Prerelease versions publish with npm dist-tag `alpha`/`beta`/`rc` and do not move `latest`.
+2. Bump **`src/package.json`** `version` (and tag `v{version}` on `main` when using the publish guard - `v1.2.3` or SemVer prerelease such as `v0.1.0-alpha.1`). Prerelease versions publish with npm dist-tag `alpha`/`beta`/`rc` and do not move `latest`.
 3. Run **`utils\Invoke-ReleasePackage.bat`** (or `pwsh utils\engines\release\Invoke-ReleasePackage.ps1`).
 
 Configured plugins (see `utils\engines\release\scriptSettings.json`):
@@ -56,4 +59,4 @@ See [assets/docs/NPM_CONSUMPTION.md](assets/docs/NPM_CONSUMPTION.md).
 
 ## License
 
-MIT
+MIT - see [LICENSE.md](LICENSE.md).
