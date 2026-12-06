@@ -1,5 +1,5 @@
 import { Copy, Dices, Eye, EyeOff } from 'lucide-react'
-import { ChangeEvent, FC, useRef, useState } from 'react'
+import { ChangeEvent, FC, useEffect, useRef, useState } from 'react'
 import type { GridColSpan } from '../../functions'
 import { FieldContainer } from './FieldContainer'
 import { getInputClasses } from './editorStyles'
@@ -45,12 +45,14 @@ const singleLineActionsClass =
   'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
 
 /**
- * Expanded textarea: pin Show/Copy to the first text line, inset below the top border
- * (`top-1.5`) and left of the scrollbar (`right-6`). Collapsed multiline must use
- * singleLineActionsClass (`right-2`), not this.
+ * Expanded textarea: first-line band inset below the top border (`top-1.5`).
+ * Use `right-6` / extra text padding only when a vertical scrollbar is present.
  */
-const multilineExpandedActionsClass =
-  'absolute top-1.5 right-6 flex h-8 items-center gap-1 pointer-events-auto'
+const multilineExpandedActionsClass = (hasVerticalScrollbar: boolean): string =>
+  `absolute top-1.5 ${hasVerticalScrollbar ? 'right-6' : 'right-2'} flex h-8 items-center gap-1 pointer-events-auto`
+
+const multilineTextareaExtra = (hasVerticalScrollbar: boolean): string =>
+  `${hasVerticalScrollbar ? 'pr-24' : 'pr-20'} font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap`
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -71,6 +73,24 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const prevValue = useRef<string>(value)
   const [showPassword, setShowPassword] = useState(false)
   const [revealLoading, setRevealLoading] = useState(false)
+  const [textareaEl, setTextareaEl] = useState<HTMLTextAreaElement | null>(null)
+  const [hasVerticalScrollbar, setHasVerticalScrollbar] = useState(false)
+
+  useEffect(() => {
+    if (!textareaEl) {
+      setHasVerticalScrollbar(false)
+      return
+    }
+
+    const sync = () => {
+      setHasVerticalScrollbar(textareaEl.scrollHeight > textareaEl.clientHeight)
+    }
+
+    sync()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
+    ro?.observe(textareaEl)
+    return () => ro?.disconnect()
+  }, [textareaEl, value, rows, showPassword])
 
   const handleOnChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (prevValue.current === e.target.value)
@@ -113,9 +133,10 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const showLockedSummary = multiline && hasContent && !showPassword
     const charCount = String(value).length
     const lineCount = countLines(String(value))
-    // Collapsed summary = password slot; expanded = first-line band, farther right inset.
     const legacyActionsClass =
-      multiline && !showLockedSummary ? multilineExpandedActionsClass : singleLineActionsClass
+      multiline && !showLockedSummary
+        ? multilineExpandedActionsClass(hasVerticalScrollbar)
+        : singleLineActionsClass
 
     const legacyActions = (
       <div className={legacyActionsClass}>
@@ -160,6 +181,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
               </div>
             ) : (
               <textarea
+                ref={setTextareaEl}
                 value={value}
                 onChange={handleOnChange}
                 placeholder={placeholder}
@@ -167,7 +189,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-24 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
+                  extra: multilineTextareaExtra(hasVerticalScrollbar),
                 })}
                 readOnly={readOnly}
               />
@@ -225,9 +247,10 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const showLockedSummary = multiline && hasContent && !showPassword
   const showPendingPlaceholder = pendingReveal
   const showCollapsedShell = showPendingPlaceholder || showLockedSummary
-  // Collapsed (pending/locked) = password slot; expanded = first-line band, farther right inset.
   const remoteActionsClass =
-    multiline && !showCollapsedShell ? multilineExpandedActionsClass : singleLineActionsClass
+    multiline && !showCollapsedShell
+      ? multilineExpandedActionsClass(hasVerticalScrollbar)
+      : singleLineActionsClass
 
   const remoteActions = (
     <div className={remoteActionsClass}>
@@ -268,6 +291,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
             </div>
           ) : (
             <textarea
+              ref={setTextareaEl}
               value={value}
               onChange={handleOnChange}
               placeholder={placeholder}
@@ -275,7 +299,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-24 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
+                extra: multilineTextareaExtra(hasVerticalScrollbar),
               })}
               readOnly={readOnly}
             />
