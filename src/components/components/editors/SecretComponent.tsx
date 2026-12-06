@@ -45,12 +45,12 @@ const singleLineActionsClass =
   'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
 
 /**
- * Expanded textarea only: pin Show/Copy to the first line (same vertical center as a
- * single-line password field) so they do not jump mid-control or sit on the top border.
- * Collapsed multiline must use singleLineActionsClass, not this.
+ * Expanded textarea: same full-height vertical center as collapsed, but inset farther
+ * left (`right-6`) so Show/Copy clear the native scrollbar.
+ * Collapsed multiline must use singleLineActionsClass (`right-2`), not this.
  */
 const multilineExpandedActionsClass =
-  'absolute top-0 right-2 flex h-[2.375rem] items-center gap-1 pointer-events-auto'
+  'absolute top-0 bottom-0 right-6 flex items-center gap-1 pointer-events-auto'
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -113,7 +113,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const showLockedSummary = multiline && hasContent && !showPassword
     const charCount = String(value).length
     const lineCount = countLines(String(value))
-    // Collapsed summary = same action slot as password; expanded textarea = first-line band only.
+    // Collapsed summary = password slot; expanded = same vertical center, farther right inset.
     const legacyActionsClass =
       multiline && !showLockedSummary ? multilineExpandedActionsClass : singleLineActionsClass
 
@@ -167,7 +167,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
+                  extra: 'pr-24 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
                 })}
                 readOnly={readOnly}
               />
@@ -225,7 +225,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const showLockedSummary = multiline && hasContent && !showPassword
   const showPendingPlaceholder = pendingReveal
   const showCollapsedShell = showPendingPlaceholder || showLockedSummary
-  // Collapsed (pending/locked) = password slot; expanded textarea = first-line band only.
+  // Collapsed (pending/locked) = password slot; expanded = same vertical center, farther right inset.
   const remoteActionsClass =
     multiline && !showCollapsedShell ? multilineExpandedActionsClass : singleLineActionsClass
 
@@ -275,7 +275,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
+                extra: 'pr-24 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
               })}
               readOnly={readOnly}
             />
