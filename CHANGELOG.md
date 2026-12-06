@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.12] - 2026-12-06
+
+### Changed
+
+- SecretComponent multiline expanded: inset Show/Copy below the top border (top-1.5) while keeping them on the first-line band and left of the scrollbar.
+
+
 ## [0.4.11] - 2026-12-06
 
 ### Changed
@@ -266,6 +273,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial `@maks-it.com/webui-contracts`, `@maks-it.com/webui-core`, and `@maks-it.com/webui-components` packages extracted from Certs UI and Vault WebUI.
 - npm publish under the `@maks-it.com` org scope on registry.npmjs.org.
+
 
 
 

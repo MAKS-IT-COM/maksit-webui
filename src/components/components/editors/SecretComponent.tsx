@@ -45,12 +45,12 @@ const singleLineActionsClass =
   'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
 
 /**
- * Expanded textarea: pin Show/Copy to the first-line band (same vertical center as a
- * single-line password field) and inset left (`right-6`) so they clear the scrollbar.
- * Collapsed multiline must use singleLineActionsClass (`right-2`), not this.
+ * Expanded textarea: pin Show/Copy to the first text line, inset below the top border
+ * (`top-1.5`) and left of the scrollbar (`right-6`). Collapsed multiline must use
+ * singleLineActionsClass (`right-2`), not this.
  */
 const multilineExpandedActionsClass =
-  'absolute top-0 right-6 flex h-[2.375rem] items-center gap-1 pointer-events-auto'
+  'absolute top-1.5 right-6 flex h-8 items-center gap-1 pointer-events-auto'
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
