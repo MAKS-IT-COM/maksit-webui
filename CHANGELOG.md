@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-06
+
+### Changed
+
+- SecretComponent multiline: keep Show/Copy in a fixed single-line-tall band so actions match the original password field when collapsed and do not jump when the textarea opens. Fix React 19 ref mocking in useOnClickOutside / useOnScreen tests.
+
+
 ## [0.4.7] - 2026-12-05
 
 ### Added
@@ -239,3 +246,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial `@maks-it.com/webui-contracts`, `@maks-it.com/webui-core`, and `@maks-it.com/webui-components` packages extracted from Certs UI and Vault WebUI.
 - npm publish under the `@maks-it.com` org scope on registry.npmjs.org.
+

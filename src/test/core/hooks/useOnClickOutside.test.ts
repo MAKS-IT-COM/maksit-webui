@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { createRef } from 'react'
+import type { RefObject } from 'react'
 import { useOnClickOutside } from '@webui/core/hooks/useOnClickOutside'
 
 describe('useOnClickOutside', () => {
@@ -9,8 +9,7 @@ describe('useOnClickOutside', () => {
     const outside = document.createElement('div')
     document.body.append(inside, outside)
 
-    const ref = createRef<HTMLDivElement>()
-    Object.defineProperty(ref, 'current', { configurable: true, writable: true, value: inside })
+    const ref: RefObject<HTMLDivElement | null> = { current: inside }
 
     renderHook(() => useOnClickOutside(ref, handler))
 

@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { createRef } from 'react'
+import type { RefObject } from 'react'
 import { useOnScreen } from '@webui/core/hooks/useOnScreen'
 
 describe('useOnScreen', () => {
@@ -38,8 +38,7 @@ describe('useOnScreen', () => {
   it('tracks intersection and disconnects when once is true', () => {
     const element = document.createElement('div')
     document.body.append(element)
-    const ref = createRef<HTMLDivElement>()
-    Object.defineProperty(ref, 'current', { configurable: true, writable: true, value: element })
+    const ref: RefObject<HTMLDivElement | null> = { current: element }
 
     const { result } = renderHook(() => useOnScreen(ref, { once: true }))
     expect(result.current).toBe(false)

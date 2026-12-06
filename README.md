@@ -3,9 +3,9 @@
 [![npm](https://img.shields.io/npm/v/%40maks-it.com%2Fwebui)](https://www.npmjs.com/package/@maks-it.com/webui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE.md)
 
-![Line Coverage](https://img.shields.io/badge/Line%20Coverage-83.8%25-brightgreen)
-![Branch Coverage](https://img.shields.io/badge/Branch%20Coverage-72.5%25-green)
-![Method Coverage](https://img.shields.io/badge/Method%20Coverage-72.8%25-green)
+![Line Coverage](https://img.shields.io/badge/Line%20Coverage-85.6%25-brightgreen)
+![Branch Coverage](https://img.shields.io/badge/Branch%20Coverage-73.7%25-green)
+![Method Coverage](https://img.shields.io/badge/Method%20Coverage-74.9%25-green)
 
 Shared React UI library for **maksit-certs-ui** and **maksit-vault** WebUI apps.
 

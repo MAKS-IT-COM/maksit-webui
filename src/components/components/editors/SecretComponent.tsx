@@ -40,6 +40,17 @@ const countLines = (text: string): number => {
 
 const actionButtonClass = 'p-1 text-gray-600 hover:text-gray-800 bg-white'
 
+/** Same recipe as the original single-line password field. */
+const singleLineActionsClass =
+  'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
+
+/**
+ * Fixed single-line-tall band at the top so Show/Copy stay put when the textarea expands
+ * (same visual slot as collapsed / original single-line).
+ */
+const multilineActionsClass =
+  'absolute top-0 right-2 flex h-[2.25rem] items-center gap-1 pointer-events-auto'
+
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
   colspan = 12,
@@ -103,10 +114,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const lineCount = countLines(String(value))
 
     const legacyActions = (
-      <div className={multiline
-        ? 'absolute top-2 right-2 flex items-start gap-1 pointer-events-auto'
-        : 'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}
-      >
+      <div className={multiline ? multilineActionsClass : singleLineActionsClass}>
         {hasContent && (
           <button
             type={'button'}
@@ -140,7 +148,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+                  extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
                 })}
                 aria-live={'polite'}
               >
@@ -155,7 +163,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem]',
+                  extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
                 })}
                 readOnly={readOnly}
               />
@@ -214,10 +222,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const showPendingPlaceholder = pendingReveal
 
   const remoteActions = (
-    <div className={multiline
-      ? 'absolute top-2 right-2 flex items-start gap-1 pointer-events-auto'
-      : 'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}
-    >
+    <div className={multiline ? multilineActionsClass : singleLineActionsClass}>
       <button
         type={'button'}
         onClick={handleRemoteEyeClick}
@@ -245,7 +250,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+                extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
               })}
               aria-live={'polite'}
             >
@@ -262,7 +267,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem]',
+                extra: 'pr-20 font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap',
               })}
               readOnly={readOnly}
             />
@@ -281,7 +286,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
             className={getInputClasses({
               errorText,
               readOnly,
-              extra: 'pr-20 min-h-[2.5rem] flex items-center text-sm text-gray-600 select-none',
+              extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
             })}
             aria-live={'polite'}
           >
