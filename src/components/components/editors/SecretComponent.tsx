@@ -45,12 +45,12 @@ const singleLineActionsClass =
   'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
 
 /**
- * Expanded textarea: same full-height vertical center as collapsed, but inset farther
- * left (`right-6`) so Show/Copy clear the native scrollbar.
+ * Expanded textarea: pin Show/Copy to the first-line band (same vertical center as a
+ * single-line password field) and inset left (`right-6`) so they clear the scrollbar.
  * Collapsed multiline must use singleLineActionsClass (`right-2`), not this.
  */
 const multilineExpandedActionsClass =
-  'absolute top-0 bottom-0 right-6 flex items-center gap-1 pointer-events-auto'
+  'absolute top-0 right-6 flex h-[2.375rem] items-center gap-1 pointer-events-auto'
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -113,7 +113,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const showLockedSummary = multiline && hasContent && !showPassword
     const charCount = String(value).length
     const lineCount = countLines(String(value))
-    // Collapsed summary = password slot; expanded = same vertical center, farther right inset.
+    // Collapsed summary = password slot; expanded = first-line band, farther right inset.
     const legacyActionsClass =
       multiline && !showLockedSummary ? multilineExpandedActionsClass : singleLineActionsClass
 
@@ -225,7 +225,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const showLockedSummary = multiline && hasContent && !showPassword
   const showPendingPlaceholder = pendingReveal
   const showCollapsedShell = showPendingPlaceholder || showLockedSummary
-  // Collapsed (pending/locked) = password slot; expanded = same vertical center, farther right inset.
+  // Collapsed (pending/locked) = password slot; expanded = first-line band, farther right inset.
   const remoteActionsClass =
     multiline && !showCollapsedShell ? multilineExpandedActionsClass : singleLineActionsClass
 
