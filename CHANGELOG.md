@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-06
+
+### Fixed
+
+- SecretComponent multiline collapsed (pending/locked): use the same full-height centered action slot and input chrome as the single-line password control (no shorter `text-sm` shell, no top-pinned `h-[2.25rem]` band that sat on the border). Expanded textarea still pins Show/Copy to the first-line band only.
+
 ## [0.4.8] - 2026-12-06
 
 ### Changed

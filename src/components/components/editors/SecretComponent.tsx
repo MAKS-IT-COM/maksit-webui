@@ -40,16 +40,17 @@ const countLines = (text: string): number => {
 
 const actionButtonClass = 'p-1 text-gray-600 hover:text-gray-800 bg-white'
 
-/** Same recipe as the original single-line password field. */
+/** Vertically center in the control - same slot as the single-line password field. */
 const singleLineActionsClass =
   'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
 
 /**
- * Fixed single-line-tall band at the top so Show/Copy stay put when the textarea expands
- * (same visual slot as collapsed / original single-line).
+ * Expanded textarea only: pin Show/Copy to the first line (same vertical center as a
+ * single-line password field) so they do not jump mid-control or sit on the top border.
+ * Collapsed multiline must use singleLineActionsClass, not this.
  */
-const multilineActionsClass =
-  'absolute top-0 right-2 flex h-[2.25rem] items-center gap-1 pointer-events-auto'
+const multilineExpandedActionsClass =
+  'absolute top-0 right-2 flex h-[2.375rem] items-center gap-1 pointer-events-auto'
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -112,9 +113,12 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const showLockedSummary = multiline && hasContent && !showPassword
     const charCount = String(value).length
     const lineCount = countLines(String(value))
+    // Collapsed summary = same action slot as password; expanded textarea = first-line band only.
+    const legacyActionsClass =
+      multiline && !showLockedSummary ? multilineExpandedActionsClass : singleLineActionsClass
 
     const legacyActions = (
-      <div className={multiline ? multilineActionsClass : singleLineActionsClass}>
+      <div className={legacyActionsClass}>
         {hasContent && (
           <button
             type={'button'}
@@ -148,7 +152,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
+                  extra: 'pr-20 flex items-center text-gray-600 select-none',
                 })}
                 aria-live={'polite'}
               >
@@ -220,9 +224,13 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const lineCount = countLines(String(value))
   const showLockedSummary = multiline && hasContent && !showPassword
   const showPendingPlaceholder = pendingReveal
+  const showCollapsedShell = showPendingPlaceholder || showLockedSummary
+  // Collapsed (pending/locked) = password slot; expanded textarea = first-line band only.
+  const remoteActionsClass =
+    multiline && !showCollapsedShell ? multilineExpandedActionsClass : singleLineActionsClass
 
   const remoteActions = (
-    <div className={multiline ? multilineActionsClass : singleLineActionsClass}>
+    <div className={remoteActionsClass}>
       <button
         type={'button'}
         onClick={handleRemoteEyeClick}
@@ -245,12 +253,12 @@ const SecretComponent: FC<SecretComponentProps> = ({
     return (
       <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
         <div className={'relative'}>
-          {showPendingPlaceholder || showLockedSummary ? (
+          {showCollapsedShell ? (
             <div
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
+                extra: 'pr-20 flex items-center text-gray-600 select-none',
               })}
               aria-live={'polite'}
             >
@@ -286,7 +294,7 @@ const SecretComponent: FC<SecretComponentProps> = ({
             className={getInputClasses({
               errorText,
               readOnly,
-              extra: 'pr-20 flex items-center text-sm text-gray-600 select-none',
+              extra: 'pr-20 flex items-center text-gray-600 select-none',
             })}
             aria-live={'polite'}
           >
