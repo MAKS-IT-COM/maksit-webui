@@ -1,5 +1,6 @@
 import { FC, ReactNode, useCallback, useEffect } from 'react'
 import { colSpanClass, type GridColSpan } from '../functions'
+import { offcanvasRootStyle } from './layoutStyles'
 
 export interface OffcanvasProps {
   children: ReactNode
@@ -35,12 +36,8 @@ const Offcanvas: FC<OffcanvasProps> = (props) => {
 
   return (
     <div
-      className={[
-        'fixed inset-0 h-screen w-screen',
-        'bg-black/20 backdrop-blur-md',
-        'z-40 transition-opacity duration-300 ease-in-out',
-        isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none',
-      ].join(' ')}
+      className={'bg-black/20 backdrop-blur-md'}
+      style={offcanvasRootStyle(isOpen)}
     >
       <div className={'grid grid-cols-12 h-full w-full'}>
         <div className={colSpanClass(leftSpan)} aria-hidden={true} />

@@ -1,6 +1,11 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { ChangeEvent, FC, useEffect, useRef, useState } from 'react'
 import type { GridColSpan } from '../../functions'
+import {
+  editorPasswordInputPadStyle,
+  editorPasswordToggleStyle,
+  relativeStyle,
+} from '../layoutStyles'
 import { FieldContainer } from './FieldContainer'
 import { getInputClasses } from './editorStyles'
 
@@ -71,13 +76,14 @@ const TextBoxComponent: FC<TextBoxComponentProps> = (props) => {
     <FieldContainer colspan={colspan} label={label} errorText={errorText} disabled={disabled} readOnly={readOnly}>
       {type === 'password' ? (
         // Wrapper che contiene input e bottone show/hide, ma bottone solo se c'è contenuto
-        <div className={'relative'}>
+        <div style={relativeStyle}>
           <input
             type={showPassword ? 'text' : 'password'}
             value={value}
             onChange={handleOnChange}
             placeholder={placeholder}
-            className={getInputClasses({ errorText, disabled, readOnly, extra: 'pr-10' })}
+            className={getInputClasses({ errorText, disabled, readOnly })}
+            style={editorPasswordInputPadStyle}
             readOnly={readOnly}
             disabled={disabled}
           />
@@ -85,8 +91,9 @@ const TextBoxComponent: FC<TextBoxComponentProps> = (props) => {
             <button
               type={'button'}
               onClick={() => setShowPassword(prev => !prev)}
-              className={'absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600'}
-              tabIndex={-1} // Non interferisce con l'ordine di tabulazione
+              className={'text-gray-600'}
+              style={editorPasswordToggleStyle}
+              tabIndex={-1}
             >
               {showPassword ? <Eye /> : <EyeOff />}
             </button>

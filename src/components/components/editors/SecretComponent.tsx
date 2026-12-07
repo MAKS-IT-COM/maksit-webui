@@ -1,6 +1,7 @@
 import { Copy, Dices, Eye, EyeOff } from 'lucide-react'
-import { ChangeEvent, FC, useEffect, useRef, useState } from 'react'
+import { ChangeEvent, CSSProperties, FC, useEffect, useRef, useState } from 'react'
 import type { GridColSpan } from '../../functions'
+import { editorTrailingActionsStyle, relativeStyle } from '../layoutStyles'
 import { FieldContainer } from './FieldContainer'
 import { getInputClasses } from './editorStyles'
 
@@ -40,19 +41,35 @@ const countLines = (text: string): number => {
 
 const actionButtonClass = 'p-1 text-gray-600 hover:text-gray-800 bg-white'
 
-/** Vertically center in the control - same slot as the single-line password field. */
-const singleLineActionsClass =
-  'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'
+const collapsedShellPadStyle: CSSProperties = {
+  paddingRight: '5rem',
+}
 
 /**
- * Expanded textarea: first-line band inset below the top border (`top-1.5`).
- * Use `right-6` / extra text padding only when a vertical scrollbar is present.
+ * Expanded textarea: first-line band inset below the top border.
+ * Nudge right only when a vertical scrollbar is present.
  */
-const multilineExpandedActionsClass = (hasVerticalScrollbar: boolean): string =>
-  `absolute top-1.5 ${hasVerticalScrollbar ? 'right-6' : 'right-2'} flex h-8 items-center gap-1 pointer-events-auto`
+const multilineExpandedActionsStyle = (hasVerticalScrollbar: boolean): CSSProperties => ({
+  position: 'absolute',
+  top: '0.375rem',
+  right: hasVerticalScrollbar ? '1.5rem' : '0.5rem',
+  height: '2rem',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '0.25rem',
+  pointerEvents: 'auto',
+})
 
-const multilineTextareaExtra = (hasVerticalScrollbar: boolean): string =>
-  `${hasVerticalScrollbar ? 'pr-24' : 'pr-20'} font-mono text-sm resize-y min-h-[6rem] whitespace-pre-wrap`
+/** Layout-critical textarea chrome owned by the component (not host Tailwind purge). */
+const multilineTextareaStyle = (hasVerticalScrollbar: boolean): CSSProperties => ({
+  paddingRight: hasVerticalScrollbar ? '6rem' : '5rem',
+  fontFamily:
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+  fontSize: '0.875rem',
+  resize: 'vertical',
+  minHeight: '6rem',
+  whiteSpace: 'pre-wrap',
+})
 
 const SecretComponent: FC<SecretComponentProps> = ({
   label,
@@ -133,13 +150,13 @@ const SecretComponent: FC<SecretComponentProps> = ({
     const showLockedSummary = multiline && hasContent && !showPassword
     const charCount = String(value).length
     const lineCount = countLines(String(value))
-    const legacyActionsClass =
+    const legacyActionsStyle =
       multiline && !showLockedSummary
-        ? multilineExpandedActionsClass(hasVerticalScrollbar)
-        : singleLineActionsClass
+        ? multilineExpandedActionsStyle(hasVerticalScrollbar)
+        : editorTrailingActionsStyle
 
     const legacyActions = (
-      <div className={legacyActionsClass}>
+      <div style={legacyActionsStyle}>
         {hasContent && (
           <button
             type={'button'}
@@ -167,14 +184,15 @@ const SecretComponent: FC<SecretComponentProps> = ({
     if (multiline) {
       return (
         <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
-          <div className={'relative'}>
+          <div style={relativeStyle}>
             {showLockedSummary ? (
               <div
                 className={getInputClasses({
                   errorText,
                   readOnly,
-                  extra: 'pr-20 flex items-center text-gray-600 select-none',
+                  extra: 'flex items-center text-gray-600 select-none',
                 })}
+                style={collapsedShellPadStyle}
                 aria-live={'polite'}
               >
                 Hidden - {charCount} chars - {lineCount} lines
@@ -186,11 +204,8 @@ const SecretComponent: FC<SecretComponentProps> = ({
                 onChange={handleOnChange}
                 placeholder={placeholder}
                 rows={rows}
-                className={getInputClasses({
-                  errorText,
-                  readOnly,
-                  extra: multilineTextareaExtra(hasVerticalScrollbar),
-                })}
+                className={getInputClasses({ errorText, readOnly })}
+                style={multilineTextareaStyle(hasVerticalScrollbar)}
                 readOnly={readOnly}
               />
             )}
@@ -202,13 +217,14 @@ const SecretComponent: FC<SecretComponentProps> = ({
 
     return (
       <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
-        <div className={'relative'}>
+        <div style={relativeStyle}>
           <input
             type={showPassword ? 'text' : 'password'}
             value={value}
             onChange={handleOnChange}
             placeholder={placeholder}
-            className={getInputClasses({ errorText, readOnly, extra: 'pr-20' })}
+            className={getInputClasses({ errorText, readOnly })}
+            style={collapsedShellPadStyle}
             readOnly={readOnly}
           />
           {legacyActions}
@@ -247,13 +263,13 @@ const SecretComponent: FC<SecretComponentProps> = ({
   const showLockedSummary = multiline && hasContent && !showPassword
   const showPendingPlaceholder = pendingReveal
   const showCollapsedShell = showPendingPlaceholder || showLockedSummary
-  const remoteActionsClass =
+  const remoteActionsStyle =
     multiline && !showCollapsedShell
-      ? multilineExpandedActionsClass(hasVerticalScrollbar)
-      : singleLineActionsClass
+      ? multilineExpandedActionsStyle(hasVerticalScrollbar)
+      : editorTrailingActionsStyle
 
   const remoteActions = (
-    <div className={remoteActionsClass}>
+    <div style={remoteActionsStyle}>
       <button
         type={'button'}
         onClick={handleRemoteEyeClick}
@@ -275,14 +291,15 @@ const SecretComponent: FC<SecretComponentProps> = ({
   if (multiline) {
     return (
       <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
-        <div className={'relative'}>
+        <div style={relativeStyle}>
           {showCollapsedShell ? (
             <div
               className={getInputClasses({
                 errorText,
                 readOnly,
-                extra: 'pr-20 flex items-center text-gray-600 select-none',
+                extra: 'flex items-center text-gray-600 select-none',
               })}
+              style={collapsedShellPadStyle}
               aria-live={'polite'}
             >
               {showPendingPlaceholder
@@ -296,11 +313,8 @@ const SecretComponent: FC<SecretComponentProps> = ({
               onChange={handleOnChange}
               placeholder={placeholder}
               rows={rows}
-              className={getInputClasses({
-                errorText,
-                readOnly,
-                extra: multilineTextareaExtra(hasVerticalScrollbar),
-              })}
+              className={getInputClasses({ errorText, readOnly })}
+              style={multilineTextareaStyle(hasVerticalScrollbar)}
               readOnly={readOnly}
             />
           )}
@@ -312,14 +326,15 @@ const SecretComponent: FC<SecretComponentProps> = ({
 
   return (
     <FieldContainer colspan={colspan} label={label} errorText={errorText} readOnly={readOnly}>
-      <div className={'relative'}>
+      <div style={relativeStyle}>
         {showPendingPlaceholder ? (
           <div
             className={getInputClasses({
               errorText,
               readOnly,
-              extra: 'pr-20 flex items-center text-gray-600 select-none',
+              extra: 'flex items-center text-gray-600 select-none',
             })}
+            style={collapsedShellPadStyle}
             aria-live={'polite'}
           >
             {revealLoading ? 'Loading...' : 'Hidden - reveal to view'}
@@ -330,7 +345,8 @@ const SecretComponent: FC<SecretComponentProps> = ({
             value={value}
             onChange={handleOnChange}
             placeholder={placeholder}
-            className={getInputClasses({ errorText, readOnly, extra: 'pr-20' })}
+            className={getInputClasses({ errorText, readOnly })}
+            style={collapsedShellPadStyle}
             readOnly={readOnly}
           />
         )}

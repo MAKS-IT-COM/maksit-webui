@@ -8,9 +8,14 @@ import {
   subMonths,
 } from '@webui/core'
 import { CircleX } from 'lucide-react'
+import type { GridColSpan } from '../../functions'
+import {
+  datePickerDropdownStyle,
+  editorTrailingActionsStyle,
+  relativeStyle,
+} from '../layoutStyles'
 import { ButtonComponent } from './ButtonComponent'
 import { TextBoxComponent } from './TextBoxComponent'
-import type { GridColSpan } from '../../functions'
 import { FieldContainer } from './FieldContainer'
 import { getInputClasses } from './editorStyles'
 
@@ -133,7 +138,7 @@ const DateTimePickerComponent: FC<DateTimePickerComponentProps> = ({
 
   return (
     <FieldContainer colspan={colspan} label={label} errorText={errorText} disabled={disabled} readOnly={readOnly}>
-      <div className={'relative'} ref={dropdownRef}>
+      <div style={relativeStyle} ref={dropdownRef}>
         <input
           type={'text'}
           value={value ? formatForDisplay(parsedValue!) : ''}
@@ -145,12 +150,15 @@ const DateTimePickerComponent: FC<DateTimePickerComponentProps> = ({
         />
 
         {/* Fixed Action Buttons */}
-        <div className={'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}>
+        <div style={editorTrailingActionsStyle}>
           {actionButtons()}
         </div>
 
         {showDropdown && !readOnly && !disabled && (
-          <div className={'absolute left-0 top-full mt-1 w-72 min-w-0 bg-white border border-gray-300 rounded shadow-lg z-10'}>
+          <div
+            className={'bg-white border border-gray-300 rounded shadow-lg'}
+            style={datePickerDropdownStyle}
+          >
             <div className={'flex justify-between items-center px-2 py-1.5'}>
               <button onClick={handlePrevMonth} type={'button'} className={'rounded py-1 px-2 text-gray-700 hover:bg-gray-100'}>
                 &lt;

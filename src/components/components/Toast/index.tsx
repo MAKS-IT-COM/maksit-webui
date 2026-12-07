@@ -1,4 +1,5 @@
 import { useState, useEffect, FC } from 'react'
+import { toastCloseStyle, toastItemStyle, toastStackStyle } from '../layoutStyles'
 import { createToastId } from './createToastId'
 
 // Define types for a toast
@@ -55,21 +56,23 @@ const Toast: FC = () => {
   }
 
   return (
-    <div className={'fixed bottom-16 right-4 flex flex-col gap-2 z-50'}>
+    <div style={toastStackStyle}>
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`relative flex items-center justify-between gap-3 px-4 py-3 pr-10 rounded-md shadow-md text-white
+          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-md shadow-md text-white
             ${toast.type === 'success' ? 'bg-green-500' : ''}
             ${toast.type === 'error' ? 'bg-red-500' : ''}
             ${toast.type === 'warning' ? 'bg-yellow-500' : ''}
             ${toast.type === 'info' ? 'bg-blue-500' : ''}
           `}
+          style={toastItemStyle}
         >
           <span>{toast.message}</span>
           <button
             onClick={() => handleClose(toast.id)}
-            className={'absolute top-2 right-2 text-xl font-bold text-white hover:opacity-75'}
+            className={'text-xl font-bold text-white hover:opacity-75'}
+            style={toastCloseStyle}
           >&times;</button>
         </div>
       ))}

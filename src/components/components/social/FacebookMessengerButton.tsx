@@ -1,4 +1,5 @@
 import { type FC, type ReactNode } from 'react'
+import { floatingCornerStyle } from '../layoutStyles'
 
 export interface FacebookMessengerButtonProps {
   /** Facebook Page username or page id for `https://m.me/{page}`. */
@@ -34,9 +35,9 @@ const FacebookMessengerButton: FC<FacebookMessengerButtonProps> = ({
     target={'_blank'}
     className={[
       'inline-flex items-center gap-2 rounded-full bg-[#0084FF] px-4 py-3 font-medium text-white shadow-md hover:bg-[#0073e0]',
-      floating ? 'fixed bottom-6 right-6 z-40' : '',
       className,
     ].filter(Boolean).join(' ')}
+    style={floating ? floatingCornerStyle : undefined}
   >
     <MessengerIcon className={'h-5 w-5 shrink-0'} />
     <span>{title}</span>

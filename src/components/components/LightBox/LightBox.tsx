@@ -5,6 +5,7 @@ import {
   useState,
 } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { lightBoxNavButtonStyle, lightBoxRootStyle, relativeStyle } from '../layoutStyles'
 import { Masonry } from '../Masonry'
 
 export interface LightBoxSlide {
@@ -87,7 +88,8 @@ const LightBox: FC<LightBoxProps> = ({
 
       {isOpen && active ? (
         <div
-          className={'fixed inset-0 z-50 flex flex-col bg-black/90'}
+          className={'bg-black/90'}
+          style={lightBoxRootStyle}
           role={'dialog'}
           aria-modal={true}
           aria-label={active.alt || 'Image viewer'}
@@ -106,10 +108,14 @@ const LightBox: FC<LightBoxProps> = ({
             </button>
           </div>
 
-          <div className={'relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-12'}>
+          <div
+            className={'flex min-h-0 flex-1 items-center justify-center overflow-hidden px-12'}
+            style={relativeStyle}
+          >
             <button
               type={'button'}
-              className={'absolute left-2 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20'}
+              className={'rounded-full bg-white/10 p-2 text-white hover:bg-white/20'}
+              style={lightBoxNavButtonStyle('left')}
               aria-label={'Previous image'}
               onClick={goPrev}
             >
@@ -124,7 +130,8 @@ const LightBox: FC<LightBoxProps> = ({
 
             <button
               type={'button'}
-              className={'absolute right-2 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20'}
+              className={'rounded-full bg-white/10 p-2 text-white hover:bg-white/20'}
+              style={lightBoxNavButtonStyle('right')}
               aria-label={'Next image'}
               onClick={goNext}
             >

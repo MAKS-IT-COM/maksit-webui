@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-07
+
+### Changed
+
+- Layout-critical positioning is owned by the library via shared inline styles (layoutStyles.ts): SecretComponent, TextBox/Select/DateTime trailing actions and dropdowns, Modal/Offcanvas/Toast/Loader/LightBox/CookieConsent overlays, floating social buttons, Ratings fill clip, FileBrowser sticky header, DataTable relative root. Hosts no longer need to scan package Tailwind for absolute/fixed placement utilities.
+
+
 ## [0.4.13] - 2026-12-06
 
 ### Changed
@@ -280,6 +287,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial `@maks-it.com/webui-contracts`, `@maks-it.com/webui-core`, and `@maks-it.com/webui-components` packages extracted from Certs UI and Vault WebUI.
 - npm publish under the `@maks-it.com` org scope on registry.npmjs.org.
+
 
 
 

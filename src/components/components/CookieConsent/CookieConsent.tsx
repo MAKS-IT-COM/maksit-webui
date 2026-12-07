@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from 'react'
+import { cookieBannerStyle, cookieDismissStyle } from '../layoutStyles'
 import { getCookie, setCookie } from './cookies'
 
 export interface CookieConsentLink {
@@ -89,17 +90,19 @@ const CookieConsent: FC<CookieConsentProps> = ({
   return (
     <div
       className={[
-        'fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg',
-        'border border-gray-200 bg-white px-4 py-3 shadow-lg sm:left-6 sm:right-auto',
+        'flex flex-wrap items-center gap-3 rounded-lg',
+        'border border-gray-200 bg-white px-4 py-3 shadow-lg',
         className,
       ].filter(Boolean).join(' ')}
+      style={cookieBannerStyle}
       role={'dialog'}
       aria-live={'polite'}
       aria-label={'Cookie consent'}
     >
       <button
         type={'button'}
-        className={'absolute right-2 top-2 text-lg leading-none text-gray-400 hover:text-gray-700'}
+        className={'text-lg leading-none text-gray-400 hover:text-gray-700'}
+        style={cookieDismissStyle}
         aria-label={'Dismiss'}
         onClick={handleDismiss}
       >

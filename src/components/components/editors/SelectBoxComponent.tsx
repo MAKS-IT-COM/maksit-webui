@@ -1,6 +1,11 @@
 import { CircleX } from 'lucide-react'
 import { ChangeEvent, FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { debounce, type GridColSpan } from '../../functions'
+import {
+  editorTrailingActionsStyle,
+  relativeStyle,
+  selectDropdownStyle,
+} from '../layoutStyles'
 import { FieldContainer } from './FieldContainer'
 import { getInputClasses } from './editorStyles'
 
@@ -155,9 +160,9 @@ const SelectBoxComponent: FC<SelectBoxComponentProps> = (props) => {
 
   return (
     <FieldContainer colspan={colspan} label={label} errorText={errorText} disabled={disabled} readOnly={readOnly}>
-      <div className={'relative'}>
+      <div style={relativeStyle}>
 
-        <div className={'relative'}>
+        <div style={relativeStyle}>
           <input
             type={'text'}
             value={inputValue}
@@ -172,15 +177,16 @@ const SelectBoxComponent: FC<SelectBoxComponentProps> = (props) => {
           />
 
           {/* Action Buttons */}
-          <div
-            className={'absolute top-0 bottom-0 right-2 flex items-center gap-1 pointer-events-auto'}
-          >
+          <div style={editorTrailingActionsStyle}>
             {actionButtons()}
           </div>
         </div>
 
         {showDropdown && !disabled && (
-          <div className={'absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 w-full shadow-lg z-10'}>
+          <div
+            className={'bg-white border border-gray-300 rounded shadow-lg'}
+            style={selectDropdownStyle}
+          >
             {options.length > 0 ? (
               options.map((option) => (
                 <div

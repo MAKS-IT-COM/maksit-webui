@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { ButtonComponent } from '../editors/ButtonComponent'
+import { stickyTableHeadStyle } from '../layoutStyles'
 import { Modal } from '../Modal'
 import {
   buildNavCrumbs,
@@ -552,7 +553,10 @@ const FileBrowser: FC<FileBrowserProps> = (props) => {
               </div>
             ) : (
               <table className={'w-full border-collapse text-sm'}>
-                <thead className={'sticky top-0 z-10 bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)]'}>
+                <thead
+                  className={'bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)]'}
+                  style={stickyTableHeadStyle}
+                >
                   <tr className={'text-left text-xs uppercase tracking-wide text-gray-500'}>
                     {([
                       ['name', 'Name'],

@@ -6,6 +6,12 @@ import {
   useId,
   useRef,
 } from 'react'
+import {
+  absoluteFillStyle,
+  modalPanelStyle,
+  modalRootStyle,
+  modalSizeMaxWidth,
+} from '../layoutStyles'
 
 export type ModalSize = 'sm' | 'md' | 'lg'
 
@@ -19,12 +25,6 @@ export interface ModalProps {
   closeOnEscape?: boolean
   size?: ModalSize
   className?: string
-}
-
-const sizeClass: Record<ModalSize, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-lg',
-  lg: 'max-w-2xl',
 }
 
 const Modal: FC<ModalProps> = ({
@@ -75,11 +75,12 @@ const Modal: FC<ModalProps> = ({
 
   return (
     <div
-      className={'fixed inset-0 z-50 flex items-center justify-center p-4'}
+      style={modalRootStyle}
       role={'presentation'}
     >
       <div
-        className={'absolute inset-0 bg-black/40 backdrop-blur-sm'}
+        className={'bg-black/40 backdrop-blur-sm'}
+        style={absoluteFillStyle}
         aria-hidden={true}
         onClick={closeOnBackdrop ? handleClose : undefined}
       />
@@ -89,11 +90,8 @@ const Modal: FC<ModalProps> = ({
         aria-modal={true}
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={[
-          'relative z-10 w-full rounded-lg bg-white shadow-xl outline-none',
-          sizeClass[size],
-          className,
-        ].filter(Boolean).join(' ')}
+        className={['rounded-lg bg-white shadow-xl outline-none', className].filter(Boolean).join(' ')}
+        style={{ ...modalPanelStyle, maxWidth: modalSizeMaxWidth[size] }}
       >
         {(title !== undefined && title !== null && title !== '') || onClose ? (
           <div className={'flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4'}>

@@ -1,5 +1,6 @@
 import { type FC, useState } from 'react'
 import { Star } from 'lucide-react'
+import { ratingsFillClipStyle, relativeStyle } from '../layoutStyles'
 
 export type RatingsSize = 'sm' | 'md' | 'lg'
 
@@ -70,8 +71,10 @@ const Ratings: FC<RatingsProps> = ({
             />
             {fillRatio > 0 ? (
               <span
-                className={'pointer-events-none absolute left-0.5 top-0.5 overflow-hidden'}
-                style={{ width: `calc(${fillRatio} * (100% - 0.25rem))` }}
+                style={{
+                  ...ratingsFillClipStyle,
+                  width: `calc(${fillRatio} * (100% - 0.25rem))`,
+                }}
               >
                 <Star
                   className={[
@@ -89,7 +92,11 @@ const Ratings: FC<RatingsProps> = ({
 
         if (!interactive) {
           return (
-            <span key={starValue} className={'relative inline-flex p-0.5'}>
+            <span
+              key={starValue}
+              className={'inline-flex p-0.5'}
+              style={relativeStyle}
+            >
               {icon}
             </span>
           )
@@ -102,7 +109,8 @@ const Ratings: FC<RatingsProps> = ({
             role={'radio'}
             aria-checked={Math.round(value) === starValue}
             aria-label={`${starValue} ${starValue === 1 ? 'star' : 'stars'}`}
-            className={'relative inline-flex cursor-pointer p-0.5'}
+            className={'inline-flex cursor-pointer p-0.5'}
+            style={relativeStyle}
             onMouseEnter={() => setHovered(starValue)}
             onFocus={() => setHovered(starValue)}
             onBlur={() => setHovered(null)}

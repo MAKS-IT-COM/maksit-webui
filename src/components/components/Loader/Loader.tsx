@@ -1,4 +1,5 @@
 import { type FC, useEffect, useState } from 'react'
+import { loaderOverlayStyle } from '../layoutStyles'
 import { loaderEventNames } from './loaderEvents'
 import { Spinner, type SpinnerSize } from './Spinner'
 
@@ -91,10 +92,8 @@ const Loader: FC<LoaderProps> = ({
 
   return (
     <div
-      className={[
-        'fixed inset-0 flex items-center justify-center bg-gray-800/75 z-50',
-        className,
-      ].filter(Boolean).join(' ')}
+      className={['bg-gray-800/75', className].filter(Boolean).join(' ')}
+      style={loaderOverlayStyle}
       aria-busy={true}
     >
       <Spinner size={size} label={label} className={'text-gray-100'} />

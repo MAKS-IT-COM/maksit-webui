@@ -4,6 +4,7 @@ import { AutoSizer, MultiGrid, GridCellProps } from 'react-virtualized'
 import { mapPagedToDataTable, type DataTablePageView, type PagedResponse } from '@webui/core'
 import { Plus, Trash2, Edit } from 'lucide-react'
 import { debounce, colSpanClass, type GridColSpan } from '../../functions'
+import { relativeStyle } from '../layoutStyles'
 import { dataTableScrollEdge, forcedScrollTopFor, SCROLL_EDGE_PX, type DataTableScrollReset } from './dataTableScroll'
 
 
@@ -484,7 +485,10 @@ const DataTable = <T extends Record<string, unknown>,>(props: DataTableProps<T>)
   }
 
   return (
-    <div className={`${colSpanClass(colspan)} flex flex-col h-full w-full relative`}>
+    <div
+      className={`${colSpanClass(colspan)} flex flex-col h-full w-full`}
+      style={relativeStyle}
+    >
       {columns[0] && (
         <div
           ref={filterMeasureRef}

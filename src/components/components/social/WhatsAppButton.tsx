@@ -1,4 +1,5 @@
 import { type FC, type ReactNode } from 'react'
+import { floatingCornerStyle } from '../layoutStyles'
 
 export interface WhatsAppButtonProps {
   /** International number without + / spaces / dashes (e.g. `15551234567`). Omit for text-only share picker. */
@@ -45,9 +46,9 @@ const WhatsAppButton: FC<WhatsAppButtonProps> = ({
       target={'_blank'}
       className={[
         'inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-medium text-white shadow-md hover:bg-[#1ebe57]',
-        floating ? 'fixed bottom-6 right-6 z-40' : '',
         className,
       ].filter(Boolean).join(' ')}
+      style={floating ? floatingCornerStyle : undefined}
     >
       <WhatsAppIcon className={'h-5 w-5 shrink-0'} />
       <span>{title}</span>

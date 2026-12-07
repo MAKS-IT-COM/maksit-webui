@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { colSpanClass, type GridColSpan } from '../../functions'
+import { fileUploadPopupLayerStyle, relativeStyle } from '../layoutStyles'
 import { ButtonComponent } from './ButtonComponent'
 import { Trash2, Upload } from 'lucide-react'
 
@@ -164,7 +165,8 @@ const FileUploadComponent: React.FC<FileUploadComponentProps> = ({
       />
 
       <div
-        className={'col-span-1 flex items-center justify-center relative'}
+        className={'col-span-1 flex items-center justify-center'}
+        style={relativeStyle}
         onMouseEnter={e => {
           setShowPopup(true)
           if (!showPopup)
@@ -184,9 +186,10 @@ const FileUploadComponent: React.FC<FileUploadComponentProps> = ({
         {showPopup && displayFiles.length > 0 && (
           <div
             ref={popupRef}
-            className={'fixed z-50 bg-white border border-gray-300 rounded shadow-lg p-2 text-sm'}
+            className={'bg-white border border-gray-300 rounded shadow-lg p-2 text-sm'}
             tabIndex={0}
             style={{
+              ...fileUploadPopupLayerStyle,
               left: popupPos.x + 2,
               top: popupPos.y + 2,
               maxWidth: '400px',
