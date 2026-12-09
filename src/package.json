@@ -1,6 +1,6 @@
 {
   "name": "@maks-it.com/webui",
-  "version": "0.4.16",
+  "version": "0.4.17",
   "description": "Shared contracts, utilities, and React components for MaksIT WebUI apps",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -114,6 +114,7 @@
     "unrs-resolver@1.12.2": true
   }
 }
+
 
 
 
